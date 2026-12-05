@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>Photo to MP4</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">LOCAL VIDEO CREATOR</p>
+        <h1>Photo to MP4</h1>
+      </div>
+      <span class="privacy">Photos stay in this browser</span>
+    </header>
+
+    <section class="workspace">
+      <section class="preview-panel">
+        <div class="panel-heading">
+          <h2>Preview</h2>
+          <span id="photoCount">No photos selected</span>
+        </div>
+        <div class="preview-frame">
+          <canvas id="previewCanvas" width="960" height="540"></canvas>
+          <div id="emptyState" class="empty-state">
+            <div class="folder-icon">▱</div>
+            <strong>Select a photo folder</strong>
+            <span>JPG, PNG, WebP, GIF, BMP and TIFF</span>
+          </div>
+        </div>
+        <div class="file-actions">
+          <button id="chooseFolder" class="button primary">Choose folder</button>
+          <button id="clearPhotos" class="button secondary" disabled>Clear</button>
+          <input id="folderInput" type="file" accept="image/*" webkitdirectory multiple hidden>
+        </div>
+        <p id="folderName" class="subtle">No folder loaded.</p>
+      </section>
+
+      <aside class="settings-panel">
+        <div class="panel-heading"><h2>Video settings</h2></div>
+
+        <label class="field">
+          <span>Slide duration <b id="durationValue">7 s</b></span>
+          <input id="duration" type="range" min="2" max="30" step="1" value="7">
+          <small>Time each photo remains on screen, including its outgoing transition.</small>
+        </label>
+
+        <label class="field">
+          <span>Crossfade transition <b id="transitionValue">1.2 s</b></span>
+          <input id="transition" type="range" min="0" max="3" step="0.1" value="1.2">
+          <small>Set to 0 for hard cuts. Keep it shorter than slide duration.</small>
+        </label>
+
+        <label class="field">
+          <span>Video resolution</span>
+          <select id="resolution">
+            <option value="1920x1080" selected>Full HD — 1920 × 1080</option>
+            <option value="1280x720">HD — 1280 × 720</option>
+            <option value="2560x1440">QHD — 2560 × 1440</option>
+            <option value="3840x2160">4K — 3840 × 2160</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Frame rate</span>
+          <select id="fps">
+            <option value="24">24 FPS</option>
+            <option value="25">25 FPS</option>
+            <option value="30" selected>30 FPS</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Photo order</span>
+          <select id="sortOrder">
+            <option value="name" selected>Filename (natural order)</option>
+            <option value="modified">Date modified (oldest first)</option>
+          </select>
+        </label>
+
+        <label class="check-field">
+          <input id="blurBackdrop" type="checkbox" checked>
+          <span>
+            <strong>Blurred backdrop</strong>
+            <small>Fill the frame behind each photo, especially portrait images.</small>
+          </span>
+        </label>
+
+        <label class="check-field">
+          <input id="brightBackdrop" type="checkbox" checked>
+          <span>
+            <strong>Brighten backdrop</strong>
+            <small>Lift the blurred background slightly.</small>
+          </span>
+        </label>
+
+        <div class="audio-section">
+          <h3>Audio</h3>
+          <label class="field">
+            <span>Add background music</span>
+            <button id="chooseAudio" class="button secondary audio-button">Choose audio file</button>
+            <input id="audioInput" type="file" accept="audio/*" hidden>
+            <p id="audioFileName" class="subtle">No audio selected</p>
+          </label>
+
+          <label class="field" id="volumeControl" style="display: none;">
+            <span>Audio volume <b id="volumeValue">100%</b></span>
+            <input id="audioVolume" type="range" min="0" max="100" step="1" value="100">
+          </label>
+
+          <label class="check-field" id="loopAudioControl" style="display: none;">
+            <input id="loopAudio" type="checkbox" checked>
+            <span>
+              <strong>Loop audio</strong>
+              <small>Repeat audio if video is longer than the track.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="estimate">
+          <span>Estimated video length</span>
+          <strong id="estimatedLength">—</strong>
+        </div>
+
+        <button id="createVideo" class="button create" disabled>Create MP4 video</button>
+        <button id="stopVideo" class="button secondary stop" disabled>Stop</button>
+        <p class="compat-note">Requires a recent Chrome or Edge browser with WebCodecs and H.264 encoding support.</p>
+      </aside>
+    </section>
+
+    <section class="status-panel">
+      <div class="status-row">
+        <span id="statusText">Choose a folder to begin.</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <a id="downloadLink" hidden>Download MP4</a>
+      <p id="errorText" class="error" role="alert"></p>
+    </section>
+
+    <footer>
+      <span>MP4 · H.264 · Generated locally</span>
+      <span>No photos are uploaded.</span>
+    </footer>
+  </main>
+  <script type="module" src="slideshow.js"></script>
+</body>
+</html>
