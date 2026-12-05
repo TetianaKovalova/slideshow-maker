@@ -26,6 +26,7 @@ const audioInput = $("audioInput");
 const canvas = $("previewCanvas");
 const ctx = canvas.getContext("2d", { alpha: false });
 const photos = [];
+let randomFiles = null;
 let audioFile = null;
 let isRendering = false;
 let stopRequested = false;
@@ -66,6 +67,16 @@ function suggestedVideoName(files) {
 }
 
 function getSortedFiles() {
+  if ($("sortOrder").value === "random") {
+    if (!randomFiles) {
+      randomFiles = [...photos];
+      for (let i = randomFiles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [randomFiles[i], randomFiles[j]] = [randomFiles[j], randomFiles[i]];
+      }
+    }
+    return [...randomFiles];
+  }
   const files = [...photos];
   if ($("sortOrder").value === "modified") {
     files.sort((a, b) => a.lastModified - b.lastModified || naturalCompare(a, b));
@@ -198,6 +209,7 @@ function setBusy(busy) {
 async function loadImages(files) {
   const selected = [...files].filter(file => supportedExtensions.test(file.name));
   photos.splice(0, photos.length, ...selected);
+  randomFiles = null;
   $("folderName").textContent = selected.length
     ? `${selected.length} image files selected`
     : "No supported images found.";
@@ -237,6 +249,7 @@ $("audioVolume").addEventListener("input", () => {
 
 $("clearPhotos").addEventListener("click", () => {
   photos.length = 0;
+  randomFiles = null;
   audioFile = null;
   $("emptyState").hidden = false;
   $("folderName").textContent = "No folder loaded.";
@@ -253,6 +266,7 @@ $("clearPhotos").addEventListener("click", () => {
 
 ["duration", "transition", "resolution", "fps", "sortOrder", "blurBackdrop", "brightBackdrop", "audioVolume", "loopAudio"]
   .forEach(id => $(id).addEventListener("input", () => {
+    if (id === "sortOrder") randomFiles = null;
     updateEstimate();
     if (id === "sortOrder" || id === "blurBackdrop" || id === "brightBackdrop") drawPreview();
   }));
