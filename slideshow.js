@@ -29,6 +29,7 @@ const photos = [];
 let audioFile = null;
 let isRendering = false;
 let stopRequested = false;
+let lastExportTime = 0;
 
 const supportedExtensions = /\.(jpe?g|png|webp|gif|bmp|avif|tiff?)$/i;
 const tiffExtension = /\.tiff?$/i;
@@ -52,6 +53,16 @@ function decodeImage(file) {
 
 function naturalCompare(a, b) {
   return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+}
+
+function suggestedVideoName(files) {
+  const path = files[0]?.webkitRelativePath || "";
+  const folder = path.includes("/") ? path.split("/")[0].replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").trim() : "";
+  lastExportTime = Math.max(Date.now(), lastExportTime + 1);
+  const date = new Date(lastExportTime);
+  const pad = (value, length = 2) => String(value).padStart(length, "0");
+  const timestamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}-${pad(date.getMilliseconds(), 3)}`;
+  return `${folder || "slideshow"}-${timestamp}.mp4`;
 }
 
 function getSortedFiles() {
@@ -320,6 +331,7 @@ async function createMp4() {
 
   const settings = currentSettings();
   const files = getSortedFiles();
+  const suggestedName = suggestedVideoName(files);
   stopRequested = false;
   $("errorText").textContent = "";
   $("downloadLink").hidden = true;
@@ -335,7 +347,7 @@ async function createMp4() {
     // The fallback uses BufferTarget and downloads the finished file as a Blob.
     if ("showSaveFilePicker" in window) {
       saveHandle = await window.showSaveFilePicker({
-        suggestedName: "slideshow.mp4",
+        suggestedName,
         types: [{ description: "MP4 video", accept: { "video/mp4": [".mp4"] } }]
       });
     }
@@ -437,8 +449,8 @@ async function createMp4() {
       const url = URL.createObjectURL(blob);
       const link = $("downloadLink");
       link.href = url;
-      link.download = "slideshow.mp4";
-      link.textContent = `Download slideshow.mp4 (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
+      link.download = suggestedName;
+      link.textContent = `Download ${suggestedName} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
       link.hidden = false;
 
       setProgress(100);

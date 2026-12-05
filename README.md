@@ -46,6 +46,7 @@ Stop the local server with `Ctrl+C` in the command window.
 - Configurable per-photo duration, transition length, resolution and frame rate.
 - **Background music support** — add audio files and adjust volume; audio loops if video is longer.
 - MP4 output using H.264/AVC.
+- Export names include the photo folder and a timestamp (or `slideshow` if the folder name is unavailable); the Save As name can be edited.
 - No server-side processing and no photo upload.
 
 ## Configuration defaults
